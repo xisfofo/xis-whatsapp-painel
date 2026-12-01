@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Painel WhatsApp Bot</title>
+<style>
+:root{--bg:#0b1110;--panel:#121b19;--panel2:#172320;--line:#263631;--text:#edf5f1;--muted:#9aaca5;--green:#22c581;--green2:#123b2c;--red:#ff7777}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px system-ui,-apple-system,Segoe UI,sans-serif}
+button,input,select,textarea{font:inherit}button{cursor:pointer;border:1px solid var(--line);border-radius:10px;background:var(--panel2);color:var(--text);padding:10px 14px}
+button.primary{background:var(--green);color:#062015;border:0;font-weight:700}button.danger{color:var(--red)}input,select,textarea{width:100%;background:#0c1412;border:1px solid var(--line);border-radius:9px;color:var(--text);padding:11px;margin-top:6px}textarea{min-height:90px;resize:vertical}label{display:block;color:var(--muted);font-size:13px;margin:10px 0}header{display:flex;justify-content:space-between;align-items:center;padding:16px 22px;border-bottom:1px solid var(--line);background:#0d1513;position:sticky;top:0;z-index:2}
+.brand{display:flex;gap:10px;align-items:center;font-weight:800}.logo{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:var(--green);color:#062015;font-weight:900}
+.layout{display:grid;grid-template-columns:220px 1fr;min-height:calc(100vh - 67px)}nav{padding:18px 12px;border-right:1px solid var(--line)}nav button{display:block;width:100%;text-align:left;margin:4px 0;background:transparent;border-color:transparent;color:var(--muted)}nav button.active{background:var(--green2);color:#d9ffeb;border-color:#245a43}
+main{padding:26px;max-width:1200px;width:100%;margin:auto}.top{display:flex;justify-content:space-between;gap:16px;align-items:center;flex-wrap:wrap;margin-bottom:22px}h1{font-size:27px;margin:0 0 6px}p{color:var(--muted);margin:0}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}.metric{font-size:27px;font-weight:800;margin-top:12px}.muted{color:var(--muted)}.section{margin-top:18px}.section h2{font-size:17px;margin:0 0 14px}.row{display:flex;gap:12px;align-items:center;justify-content:space-between}.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}.table{width:100%;border-collapse:collapse}.table th,.table td{text-align:left;padding:12px;border-bottom:1px solid var(--line);font-size:13px}.table th{color:var(--muted);font-weight:600}.pill{display:inline-block;padding:4px 9px;border-radius:30px;background:var(--green2);color:#a9f3ce;font-size:12px}.empty{padding:24px;text-align:center;color:var(--muted)}.qr{width:150px;height:150px;margin:14px auto;border:10px solid white;background:repeating-conic-gradient(#111 0% 25%,white 0% 50%) 0 0/16px 16px;display:grid;place-items:center;color:#111;font-weight:900}.notice{border:1px solid #705a27;background:#2b2415;color:#f2d99b;border-radius:10px;padding:12px;font-size:13px;line-height:1.5}.hidden{display:none!important}.actions{display:flex;gap:8px;flex-wrap:wrap}.small{font-size:12px}.filelabel{display:inline-block;padding:10px 14px;border:1px solid var(--line);border-radius:10px;cursor:pointer}
+@media(max-width:800px){.layout{grid-template-columns:1fr}nav{display:flex;overflow:auto;border-right:0;border-bottom:1px solid var(--line);padding:8px}nav button{white-space:nowrap;width:auto}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.two{grid-template-columns:1fr}main{padding:18px}.table-wrap{overflow:auto}}
+</style></head>
+<body>
+<header><div class="brand"><span class="logo">W</span><span>WhatsApp Bot <span class="muted">/ Demo</span></span></div><div class="row"><span class="pill">Plano R$ 50/mês</span><button id="logout">Sair</button></div></header>
+<div class="layout">
+<nav id="nav">
+<button class="active" data-page="home">▦ Visão geral</button>
+<button data-page="campaigns">◷ Campanhas</button>
+<button data-page="contacts">♙ Contatos</button>
+<button data-page="blocked">⊘ Não enviar</button>
+<button data-page="connect">▣ WhatsApp</button>
+<button data-page="account">⚙ Minha empresa</button>
+</nav>
+<main>
+<section id="home" class="page">
+<div class="top"><div><h1>Visão geral</h1><p>Resumo da sua área de trabalho</p></div><button class="primary" onclick="showPage('campaigns')">+ Nova campanha</button></div>
+<div class="grid">
+<div class="card"><span class="muted">Campanhas criadas</span><div class="metric" id="mCampaigns">0</div></div>
+<div class="card"><span class="muted">Contatos cadastrados</span><div class="metric" id="mContacts">0</div></div>
+<div class="card"><span class="muted">Números excluídos</span><div class="metric" id="mBlocked">0</div></div>
+<div class="card"><span class="muted">Assinatura</span><div class="metric" style="font-size:21px">R$ 50</div><span class="pill">Mensal • Demo</span></div>
+</div>
+<div class="section card"><h2>Comece por aqui</h2><div class="two"><div><p>1. Configure sua empresa e adicione contatos autorizados.</p><p style="margin-top:10px">2. Crie uma campanha com texto, imagem e horário.</p><p style="margin-top:10px">3. Revise destinatários e números excluídos.</p></div><div class="notice">Esta versão é uma demonstração local. Ela não envia mensagens nem conecta ao WhatsApp. A integração real exige servidor, banco de dados e configuração da API oficial da Meta.</div></div></div>
+<div class="section card"><h2>Campanhas recentes</h2><div id="recent"></div></div>
+</section>
+<section id="campaigns" class="page hidden">
+<div class="top"><div><h1>Campanhas</h1><p>Crie e organize mensagens programadas</p></div></div>
+<div class="two">
+<div class="card"><h2>Nova campanha</h2><form id="campaignForm">
+<label>Nome da campanha<input required id="campName" placeholder="Ex.: Promoção de fim de semana"></label>
+<label>Mensagem<textarea required id="campText" placeholder="Digite sua mensagem..."></textarea></label>
+<label>Imagem (opcional)<input type="file" id="campImage" accept="image/*"></label><div id="imageName" class="small muted"></div>
+<label>Tipo de destinatário<select id="audience"><option>Contatos autorizados</option><option>Lista de contatos selecionada</option><option>Grupos compatíveis (API oficial)</option></select></label>
+<label>Data e horário<input type="datetime-local" id="campDate" required></label>
+<label><input type="checkbox" id="consent" style="width:auto;margin-right:8px">Confirmo que os destinatários autorizaram receber mensagens.</label>
+<button class="primary" type="submit">Salvar campanha</button>
+</form></div>
+<div class="card"><h2>Suas campanhas</h2><div id="campaignList"></div><p class="small muted" style="margin-top:14px">O botão salvar registra a campanha apenas neste navegador, para demonstração.</p></div>
+</div>
+</section>
+<section id="contacts" class="page hidden">
+<div class="top"><div><h1>Contatos</h1><p>Cadastre destinatários que aceitaram receber mensagens</p></div></div>
+<div class="two"><div class="card"><h2>Adicionar contato</h2><form id="contactForm"><label>Nome<input id="contactName" required placeholder="Nome da pessoa/empresa"></label><label>Telefone com DDI<input id="contactPhone" required placeholder="+55 11 99999-9999"></label><label><input type="checkbox" id="contactConsent" style="width:auto;margin-right:8px" required>Autorizou receber mensagens</label><button class="primary">Adicionar contato</button></form></div><div class="card"><h2>Lista de contatos</h2><div id="contactList"></div></div></div>
+</section>
+<section id="blocked" class="page hidden">
+<div class="top"><div><h1>Não enviar</h1><p>Números que devem ficar fora das campanhas</p></div></div>
+<div class="two"><div class="card"><h2>Excluir número</h2><form id="blockForm"><label>Telefone<input id="blockPhone" required placeholder="+55 11 99999-9999"></label><label>Motivo (opcional)<input id="blockReason" placeholder="Solicitou remoção, por exemplo"></label><button class="primary">Adicionar à exclusão</button></form></div><div class="card"><h2>Números excluídos</h2><div id="blockList"></div></div></div>
+</section>
+<section id="connect" class="page hidden">
+<div class="top"><div><h1>WhatsApp</h1><p>Conecte a conta comercial da sua empresa</p></div></div>
+<div class="two"><div class="card" style="text-align:center"><h2>Conectar número</h2><div class="qr">QR</div><p>O QR real será exibido após configurar a integração.</p><button disabled style="margin-top:14px">Conectar (requer API)</button></div><div class="card"><h2>Antes de conectar</h2><p>Você precisará de uma conta Meta Business, um número comercial elegível e configuração do WhatsApp Business Platform.</p><div class="notice" style="margin-top:14px">Não escaneie QR codes de serviços desconhecidos nem informe códigos de verificação a terceiros. Esta tela não gera QR de conexão real.</div></div></div>
+</section>
+<section id="account" class="page hidden">
+<div class="top"><div><h1>Minha empresa</h1><p>Dados básicos do espaço de trabalho</p></div></div>
+<div class="card" style="max-width:650px"><form id="accountForm"><label>Nome da empresa<input id="companyName" placeholder="Minha empresa"></label><label>E-mail de acesso<input id="companyEmail" type="email" placeholder="contato@empresa.com"></label><label>Plano<select id="plan"><option>R$ 50,00 / mês</option></select></label><button class="primary">Salvar dados</button></form><p id="accountSaved" class="muted small" style="margin-top:12px"></p></div>
+</section>
+</main></div>
+<script>
+const KEY='wa_bot_demo_v1';
+let data=JSON.parse(localStorage.getItem(KEY)||'{"campaigns":[],"contacts":[],"blocked":[],"account":{}}');
+function save(){localStorage.setItem(KEY,JSON.stringify(data));render()}
+function showPage(id){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('hidden',p.id!==id));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===id))}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>showPage(b.dataset.page));
+document.getElementById('logout').onclick=()=>alert('Demonstração: aqui entraria o logout seguro da conta.');
+document.getElementById('campImage').onchange=e=>document.getElementById('imageName').textContent=e.target.files[0]?.name||'';
+document.getElementById('campaignForm').onsubmit=e=>{e.preventDefault();if(!document.getElementById('consent').checked){alert('Confirme que os destinatários autorizaram receber mensagens.');return}
+let f=document.getElementById('campImage').files[0];data.campaigns.unshift({id:Date.now(),name:campName.value,text:campText.value,audience:audience.value,date:campDate.value,image:f?.name||'',status:'Rascunho'});e.target.reset();imageName.textContent='';save();alert('Campanha salva na demonstração. Nenhuma mensagem foi enviada.')};
+document.getElementById('contactForm').onsubmit=e=>{e.preventDefault();data.contacts.push({name:contactName.value,phone:contactPhone.value,consent:true});e.target.reset();save()};
+document.getElementById('blockForm').onsubmit=e=>{e.preventDefault();let phone=blockPhone.value.trim();if(data.blocked.some(x=>x.phone===phone)){alert('Esse número já está excluído.');return}data.blocked.push({phone,reason:blockReason.value});e.target.reset();save()};
+document.getElementById('accountForm').onsubmit=e=>{e.preventDefault();data.account={name:companyName.value,email:companyEmail.value};accountSaved.textContent='Dados salvos neste navegador.';save()};
+function list(el,items,kind){let node=document.getElementById(el);if(!items.length){node.innerHTML='<div class="empty">Ainda não há itens.</div>';return}
+node.innerHTML=items.map(x=>`<div class="row" style="padding:10px 0;border-bottom:1px solid var(--line)"><div><b>${esc(x.name||x.phone)}</b><div class="small muted">${esc(x.date||x.reason||x.phone||x.audience||'')}</div></div><button class="danger small" onclick="removeItem('${kind}',${x.id||0},'${escAttr(x.phone||'')}')">Remover</button></div>`).join('')}
+function removeItem(kind,id,phone){if(kind==='campaigns')data.campaigns=data.campaigns.filter(x=>x.id!==id);if(kind==='contacts')data.contacts=data.contacts.filter(x=>x.phone!==phone);if(kind==='blocked')data.blocked=data.blocked.filter(x=>x.phone!==phone);save()}
+function esc(s){return String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}function escAttr(s){return String(s||'').replace(/'/g,"\\'")}
+function render(){mCampaigns.textContent=data.campaigns.length;mContacts.textContent=data.contacts.length;mBlocked.textContent=data.blocked.length;list('campaignList',data.campaigns,'campaigns');list('contactList',data.contacts,'contacts');list('blockList',data.blocked,'blocked');recent.innerHTML=data.campaigns.length?data.campaigns.slice(0,5).map(x=>`<div class="row" style="padding:10px 0;border-bottom:1px solid var(--line)"><b>${esc(x.name)}</b><span class="pill">${esc(x.status)}</span></div>`).join(''):'<div class="empty">Nenhuma campanha criada ainda.</div>';companyName.value=data.account.name||'';companyEmail.value=data.account.email||''}
+render();
+</script></body></html>
